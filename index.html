@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>8 Ball Pool Master - Real Physics, 9-Ball & Pool Club</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23111'/><circle cx='50' cy='50' r='20' fill='%23fff'/><text x='50' y='57' font-size='22' font-weight='bold' text-anchor='middle' fill='%23000'>8</text></svg>">
+</head>
+<body>
+
+    <!-- TOP HEADER / PLAYER HUD -->
+    <header class="game-header">
+        <!-- 1. STANDARD MATCH PLAYERS BAR (8-BALL & 9-BALL) -->
+        <div id="match-players-bar" class="match-players-bar">
+            <!-- Player 1 Card -->
+            <div id="p1-card" class="player-card active-turn">
+                <div class="player-avatar">👤</div>
+                <div class="player-info">
+                    <div class="player-meta">
+                        <span id="p1-name" class="player-name">Player 1</span>
+                        <span id="p1-badge" class="player-group-badge open">OPEN</span>
+                    </div>
+                    <div id="p1-balls" class="player-balls">
+                        <!-- Mini balls rendered dynamically -->
+                    </div>
+                </div>
+                <div class="timer-track">
+                    <div id="p1-timer-bar" class="timer-bar"></div>
+                </div>
+            </div>
+
+            <!-- VS Badge or 9-Ball Target Indicator -->
+            <div id="center-match-indicator" class="center-match-indicator">
+                <div id="vs-badge" class="vs-badge">VS</div>
+                <div id="nine-ball-target-indicator" class="nine-ball-target-indicator" style="display: none;">
+                    <span class="target-lbl">TARGET:</span>
+                    <span id="target-ball-chip" class="target-ball-chip">1</span>
+                </div>
+            </div>
+
+            <!-- Player 2 Card -->
+            <div id="p2-card" class="player-card">
+                <div class="player-avatar">🤖</div>
+                <div class="player-info">
+                    <div class="player-meta">
+                        <span id="p2-name" class="player-name">Player 2</span>
+                        <span id="p2-badge" class="player-group-badge open">OPEN</span>
+                    </div>
+                    <div id="p2-balls" class="player-balls">
+                        <!-- Mini balls rendered dynamically -->
+                    </div>
+                </div>
+                <div class="timer-track">
+                    <div id="p2-timer-bar" class="timer-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. POOL CLUB SOLO ARCADE HUD (ACTIVATED IN POOL CLUB MODE) -->
+        <div id="pool-club-hud" class="pool-club-hud" style="display: none;">
+            <div class="pc-stat-box pc-timer-box">
+                <span class="pc-lbl">⏱️ TIME</span>
+                <span id="pc-timer-val" class="pc-val pc-timer-num">90.0s</span>
+            </div>
+            <div class="pc-stat-box pc-score-box">
+                <span class="pc-lbl">⭐️ SCORE</span>
+                <span id="pc-score-val" class="pc-val pc-score-num">0</span>
+            </div>
+            <div class="pc-stat-box pc-best-box">
+                <span class="pc-lbl">🏆 BEST</span>
+                <span id="pc-best-val" class="pc-val">0</span>
+            </div>
+            <div class="pc-combo-container">
+                <span id="pc-combo-badge" class="pc-combo-badge">COMBO x1</span>
+            </div>
+        </div>
+
+        <!-- Top Right Controls -->
+        <div class="header-controls">
+            <button id="open-shop-btn" class="icon-btn" title="Cue Sticks Pro Shop">
+                <span>🎱 Cues</span>
+            </button>
+            <button id="open-mode-btn" class="icon-btn" title="Game Mode">
+                <span>🎮 Modes</span>
+            </button>
+            <button id="open-rules-btn" class="icon-btn" title="How to Play / Rules">
+                <span>📜 Rules</span>
+            </button>
+            <button id="sound-toggle-btn" class="icon-btn" title="Mute/Unmute Audio">
+                <span>🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <main class="main-arena">
+        <!-- LEFT: POWER METER SLIDER (Poki Pool Club Segmented Rainbow Ladder) -->
+        <section class="power-section">
+            <span class="power-label">POWER</span>
+            <div id="power-percent-badge" class="power-percent-badge">0%</div>
+            <div id="power-track" class="power-track" title="Drag down and release to shoot!">
+                <!-- Background 20 Muted Rungs (Top Red to Bottom Teal) -->
+                <div class="power-rungs-bg">
+                    <div class="rung-bg r1"></div>
+                    <div class="rung-bg r2"></div>
+                    <div class="rung-bg r3"></div>
+                    <div class="rung-bg r4"></div>
+                    <div class="rung-bg r5"></div>
+                    <div class="rung-bg r6"></div>
+                    <div class="rung-bg r7"></div>
+                    <div class="rung-bg r8"></div>
+                    <div class="rung-bg r9"></div>
+                    <div class="rung-bg r10"></div>
+                    <div class="rung-bg r11"></div>
+                    <div class="rung-bg r12"></div>
+                    <div class="rung-bg r13"></div>
+                    <div class="rung-bg r14"></div>
+                    <div class="rung-bg r15"></div>
+                    <div class="rung-bg r16"></div>
+                    <div class="rung-bg r17"></div>
+                    <div class="rung-bg r18"></div>
+                    <div class="rung-bg r19"></div>
+                    <div class="rung-bg r20"></div>
+                </div>
+                <!-- Lit Active Rungs (Revealed from bottom upward) -->
+                <div id="power-fill" class="power-fill-ladder">
+                    <div class="power-rungs-lit">
+                        <div class="rung-lit r1"></div>
+                        <div class="rung-lit r2"></div>
+                        <div class="rung-lit r3"></div>
+                        <div class="rung-lit r4"></div>
+                        <div class="rung-lit r5"></div>
+                        <div class="rung-lit r6"></div>
+                        <div class="rung-lit r7"></div>
+                        <div class="rung-lit r8"></div>
+                        <div class="rung-lit r9"></div>
+                        <div class="rung-lit r10"></div>
+                        <div class="rung-lit r11"></div>
+                        <div class="rung-lit r12"></div>
+                        <div class="rung-lit r13"></div>
+                        <div class="rung-lit r14"></div>
+                        <div class="rung-lit r15"></div>
+                        <div class="rung-lit r16"></div>
+                        <div class="rung-lit r17"></div>
+                        <div class="rung-lit r18"></div>
+                        <div class="rung-lit r19"></div>
+                        <div class="rung-lit r20"></div>
+                    </div>
+                </div>
+                <!-- Slender Billiard Cue Stick Slider -->
+                <div id="power-handle" class="power-cue-handle">
+                    <div class="vertical-cue-stick">
+                        <div class="cue-tip"></div>
+                        <div class="cue-ferrule"></div>
+                        <div class="cue-shaft"></div>
+                        <div class="cue-inlays"></div>
+                        <div class="cue-wrap"></div>
+                        <div class="cue-butt-cap"></div>
+                    </div>
+                </div>
+            </div>
+            <span class="power-hint">PULL & RELEASE</span>
+            <button id="shoot-btn" class="shoot-btn">SHOOT</button>
+        </section>
+
+        <!-- CENTER: TABLE CANVAS, ATTACHED BALL COLLECTION TRAY & PRECISION AIM -->
+        <section class="table-container">
+            <div class="table-and-tray-wrapper">
+                <div class="canvas-wrapper">
+                    <canvas id="pool-canvas"></canvas>
+                    <div id="banner-message" class="banner-toast">Break Shot! Aim and shoot.</div>
+                </div>
+
+                <!-- ATTACHED RIGHT-SIDE BALL COLLECTION TRAY (Matching screenshot) -->
+                <aside id="table-ball-collection-tray" class="table-ball-collection-tray" title="Pocketed Balls Collection Tray">
+                    <div class="tray-wood-cap top"></div>
+                    <div id="collected-balls-list" class="collected-balls-list">
+                        <!-- Dynamically populated with pocketed balls showing number, color, and P1 or P2 -->
+                    </div>
+                    <div class="tray-wood-cap bottom"></div>
+                </aside>
+            </div>
+
+            <!-- PRECISION AIM CONTROLLER (SCROLL WHEEL & MICRO-STEP BUTTONS) -->
+            <div class="precision-bar">
+                <div class="precision-left">
+                    <span class="precision-label">🎯 Precise Aim:</span>
+                    <button id="aim-fast-left" class="precision-btn fast" title="Step Left 1.2°">◄◄</button>
+                    <button id="aim-micro-left" class="precision-btn micro" title="Micro Left 0.2°">◄</button>
+                    
+                    <div id="precision-scroll-track" class="precision-scroll-track" title="Drag left/right or scroll mouse wheel here to micro-adjust cue line!">
+                        <div class="ruler-ticks"></div>
+                        <div class="ruler-cursor" id="ruler-cursor"></div>
+                    </div>
+
+                    <button id="aim-micro-right" class="precision-btn micro" title="Micro Right 0.2°">►</button>
+                    <button id="aim-fast-right" class="precision-btn fast" title="Step Right 1.2°">►►</button>
+                    <span id="aim-angle-readout" class="angle-badge">0.0°</span>
+                </div>
+
+                <div class="precision-right">
+                    <button id="toggle-highlight-btn" class="highlight-toggle-btn active" title="Toggle glow highlights around your target balls">
+                        <span class="hl-icon">💡</span>
+                        <span id="highlight-btn-label">My Balls: ON</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: SPIN, FINE CONTROLS & VERTICAL BALL DROP SEQUENCE -->
+        <div class="right-arena-panel">
+            <!-- English / Spin Controller -->
+            <aside class="side-controls">
+                <div class="spin-card">
+                    <span class="card-title">Ball Spin</span>
+                    <div id="spin-widget" class="spin-widget" title="Drag the red dot to apply Topspin, Backspin (Draw), or English Sidespin">
+                        <div class="spin-grid-cross"></div>
+                        <div class="spin-labels">
+                            <span class="spin-top">TOP</span>
+                            <span class="spin-bot">DRAW</span>
+                            <span class="spin-lft">L</span>
+                            <span class="spin-rgt">R</span>
+                        </div>
+                        <div id="spin-dot" class="spin-dot"></div>
+                    </div>
+                    <button id="reset-spin-btn" class="btn-secondary" title="Center tip (no spin)">Center Spin</button>
+                </div>
+
+                <!-- Quick Chat Callouts -->
+                <div class="chat-card">
+                    <button class="quick-chat-btn">Nice shot!</button>
+                    <button class="quick-chat-btn">Good luck</button>
+                    <button class="quick-chat-btn">Oops!</button>
+                    <button class="quick-chat-btn">GG</button>
+                </div>
+            </aside>
+
+            <!-- CUE ARSENAL QUICK-SWITCHING PANEL (Replaces old drop order) -->
+            <aside class="cue-arsenal-panel" id="cue-arsenal-panel">
+                <div class="cue-arsenal-header">
+                    <div class="cue-arsenal-title-group">
+                        <span class="cue-arsenal-icon">🎱</span>
+                        <span class="cue-arsenal-title">CUE ARSENAL</span>
+                    </div>
+                    <span id="active-cue-tier-badge" class="active-cue-tier-badge tier-standard">STANDARD</span>
+                </div>
+                <div id="cue-arsenal-list" class="cue-arsenal-list">
+                    <!-- Populated dynamically with all cues, showing White Ball Guide & Target Ball Guide -->
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- CUE SHOP MODAL -->
+    <div id="cue-shop-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎱 Cue Sticks Pro Shop</h3>
+                <button id="close-shop-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cue-list" class="cue-grid">
+                    <!-- Dynamic cue cards rendered by UI -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME MODE MODAL -->
+    <div id="mode-modal" class="modal-overlay">
+        <div class="modal-content mode-modal-content">
+            <div class="modal-header">
+                <h3>Select Game Mode</h3>
+                <button id="close-mode-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mode-categories">
+                    <!-- Category: Pool Club Arcade -->
+                    <div class="mode-section-title">⏱️ POOL CLUB ARCADE</div>
+                    <button class="mode-option-btn pool-club-opt" data-mode="pool_club">
+                        <span class="mode-icon">⚡️</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>Pool Club (Solo Timed Challenge)</h4>
+                                <span class="mode-badge arcade">POKI ARCADE</span>
+                            </div>
+                            <p>90s countdown clock! Pocket balls for +100pts × combo & +5s time bonuses. Clear all 15 balls for +1500pts rack clear & auto re-rack!</p>
+                        </div>
+                    </button>
+
+                    <!-- Category: 9-Ball Pool -->
+                    <div class="mode-section-title">🟡 9-BALL POOL (WPA REGULATION)</div>
+                    <button class="mode-option-btn" data-mode="9ball_player">
+                        <span class="mode-icon">👥</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>9-Ball: 2 Players (Pass & Play)</h4>
+                                <span class="mode-badge wpa">DIAMOND RACK</span>
+                            </div>
+                            <p>Diamond rack. Rotation rule: must hit lowest ball first. Pocket the 9-ball for an immediate win!</p>
+                        </div>
+                    </button>
+                    <button class="mode-option-btn" data-mode="9ball_ai" data-diff="pro">
+                        <span class="mode-icon">🤖</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>9-Ball: Player vs Pro AI</h4>
+                                <span class="mode-badge ai">SMART AI</span>
+                            </div>
+                            <p>Challenge strategic AI that hunts lowest ball paths and deadly 9-ball combo pots.</p>
+                        </div>
+                    </button>
+                    <button class="mode-option-btn" data-mode="9ball_ai" data-diff="master">
+                        <span class="mode-icon">👑</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>9-Ball: Player vs Master AI</h4>
+                                <span class="mode-badge master">MASTER</span>
+                            </div>
+                            <p>Elite AI master with surgical carom accuracy and flawless position play.</p>
+                        </div>
+                    </button>
+
+                    <!-- Category: 8-Ball Pool -->
+                    <div class="mode-section-title">🎱 8-BALL POOL (STANDARD)</div>
+                    <button class="mode-option-btn" data-mode="vs_player">
+                        <span class="mode-icon">👥</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>8-Ball: 2 Players (Pass & Play)</h4>
+                                <span class="mode-badge classic">CLASSIC</span>
+                            </div>
+                            <p>Head-to-head local match. Solids vs Stripes with 8-ball finale.</p>
+                        </div>
+                    </button>
+                    <button class="mode-option-btn" data-mode="vs_ai" data-diff="pro">
+                        <span class="mode-icon">🤖</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>8-Ball: Player vs Pro AI</h4>
+                                <span class="mode-badge ai">RECOMMENDED</span>
+                            </div>
+                            <p>Intelligent AI calculating cut angles, cue deflection, and position play.</p>
+                        </div>
+                    </button>
+                    <button class="mode-option-btn" data-mode="vs_ai" data-diff="master">
+                        <span class="mode-icon">👑</span>
+                        <div class="mode-details">
+                            <div class="mode-title-row">
+                                <h4>8-Ball: Player vs Master AI</h4>
+                                <span class="mode-badge master">MASTER</span>
+                            </div>
+                            <p>Tournament master that rarely leaves an open table.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RULES MODAL -->
+    <div id="rules-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Pool Rules & Mechanics Guide</h3>
+                <button id="close-rules-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body rules-content">
+                <div class="rule-box">
+                    <h4>⚡️ Pool Club (Solo Arcade)</h4>
+                    <ul>
+                        <li><b>Goal:</b> Score as many points as possible before the 90-second timer hits zero!</li>
+                        <li><b>Combos:</b> Consecutive pots build your combo multiplier (x1, x2, x3...). Each pot awards <code>100 × Combo</code> points and <code>+5 seconds</code>.</li>
+                        <li><b>Scratch Penalty:</b> Scratching deducts <code>-10 seconds</code> and <code>-50 points</code> and resets your combo.</li>
+                        <li><b>Rack Clear Bonus:</b> Pocket all 15 object balls for a huge <code>+1,500 points</code> bonus and <code>+30 seconds</code>, with an instant auto re-rack!</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h4>🟡 9-Ball Pool (WPA Regulation)</h4>
+                    <ul>
+                        <li><b>Diamond Rack:</b> 9 balls racked with the 1-ball at the apex and 9-ball in the center.</li>
+                        <li><b>Rotation Rule:</b> The cue ball MUST always contact the lowest numbered ball on the table first!</li>
+                        <li><b>Winning:</b> Legally pocketing the 9-ball at ANY time wins the game instantly (Golden Break, carom, or combo pot).</li>
+                        <li><b>Foul on 9-Ball:</b> If the 9-ball is potted on a scratch or foul, it is respotted on the foot spot. Opponent receives Ball-in-Hand.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h4>🎱 8-Ball Pool Rules</h4>
+                    <ul>
+                        <li><b>Solids vs Stripes:</b> First legal pot after the break assigns your ball set. Clear your 7 balls, then pot the 8-Ball to win.</li>
+                        <li><b>Instant Loss:</b> Potting the 8-Ball early or scratching while potting the 8-Ball results in an instant defeat.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h4>🌀 English Spin Mechanics</h4>
+                    <ul>
+                        <li><b>Topspin (Follow):</b> Strikes above center. After ball contact, cue ball powers forward.</li>
+                        <li><b>Backspin (Draw):</b> Strikes below center. Cue ball violently reverses direction after impact.</li>
+                        <li><b>Side English (L/R):</b> Modifies cushion rebound angles (running english widens angle).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VICTORY & GAME OVER MODAL (Styled to match screenshot) -->
+    <div id="win-modal" class="modal-overlay">
+        <div class="modal-content game-over-modal-content">
+            <!-- Arched Game Over Ribbon from Screenshot -->
+            <div class="game-over-ribbon-wrapper">
+                <div class="game-over-ribbon">
+                    <span class="ribbon-text">GAME OVER</span>
+                </div>
+            </div>
+
+            <div class="win-modal-body">
+                <div id="win-trophy" class="trophy-icon">🏆</div>
+                <h2 id="win-title" class="win-title">VICTORY!</h2>
+                <p id="win-reason" class="win-reason">Cleanly pocketed the winning ball!</p>
+
+                <!-- Pool Club Summary Box -->
+                <div id="pool-club-summary" class="pool-club-summary" style="display: none;">
+                    <div class="summary-card">
+                        <span class="sc-label">FINAL SCORE</span>
+                        <span id="summary-score" class="sc-val">0</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="sc-label">BEST SCORE</span>
+                        <span id="summary-best" class="sc-val">0</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="sc-label">MAX COMBO</span>
+                        <span id="summary-combo" class="sc-val">x1</span>
+                    </div>
+                </div>
+
+                <!-- Classic Gold-Bordered Play Again Button from Screenshot -->
+                <div class="play-again-box">
+                    <button id="play-again-btn" class="play-again-btn-classic">PLAY AGAIN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT MODULE -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

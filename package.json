@@ -1,0 +1,21 @@
+{
+  "name": "8ballpool",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Realistic 8 Ball Pool game with real physics, English spin, multiple cue sticks, 2-player & AI modes, and aiming guide.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js"
+  },
+  "keywords": [
+    "8-ball-pool",
+    "billiards",
+    "physics",
+    "game",
+    "canvas",
+    "javascript"
+  ],
+  "author": "",
+  "license": "MIT"
+}
