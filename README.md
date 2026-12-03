@@ -2,6 +2,12 @@
 
 A high-fidelity 8 Ball Pool web game inspired by Miniclip's authentic 8 Ball Pool, built with native HTML5 Canvas, Web Audio API, and custom mathematical physics.
 
+🔗 **Play Live:** [https://diptarkasamanta.github.io/PoolBallTable/](https://diptarkasamanta.github.io/PoolBallTable/)
+
+<p align="center">
+  <img src="assets/preview.jpg" alt="8 Ball Pool Master Gameplay" width="100%" />
+</p>
+
 ## 🌟 Key Features
 
 1. **Realistic 3D Sphere Rolling & Ball Rendering:**
